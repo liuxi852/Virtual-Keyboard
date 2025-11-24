@@ -1,0 +1,37 @@
+Virtual-Keyboard 0.1 Beta 版开发者对接简易指南
+一、库介绍
+本库为 Windows 平台键盘模拟控制 C++ 库，核心提供按键模拟与字符串输入功能，适配 “UI 按钮 + 底层控制” 分工模式，开发者仅需调用接口即可实现键盘操作，无需关注底层实现细节。
+二、环境依赖
+系统：Windows 系统（兼容主流 Windows 版本）
+编译环境：支持 C++ 标准的编译器（需包含 Windows.h 头文件）
+三、快速集成
+直接引入项目核心头文件（Virtual Keyboard v0.1 Beta.h）；
+调用对应接口实现键盘操作，无需额外配置依赖。
+四、核心接口说明
+接口名称	功能描述	                                        参数说明	                                                                调用示例
+KeyDown	模拟按键按下	                        vkCode：按键对应的虚拟键码（如 VK_SPACE 对应空格）	KeyDown(VK_SHIFT);
+KeyUp	模拟按键释放	                        vkCode：按键对应的虚拟键码	                                KeyUp(VK_SHIFT);
+PressKey	模拟按键完整点击（按下 + 释放）       vkCode：虚拟键码；delay：按下延迟（默认 50ms）	PressKey(VK_RETURN);
+Type	模拟字符串输入	                        a：待输入的 C++ string 字符串	                                Type("Hello World!");
+五、注意事项
+字符支持：当前支持字母、数字、空格、回车、Tab、句号，其他符号（如！@#）需后续版本扩展，输入未支持字符会自动跳过；
+大小写处理：输入大写字母时，库会自动模拟 Shift 键按下，无需额外调用；
+延迟设置：接口内置 50ms 延迟，避免操作过快导致系统无法识别，不建议随意删除；
+虚拟键码：需使用 Windows 系统标准虚拟键码（如 VK_BACK 对应退格键），可参考 Windows.h 头文件定义。
+六、常见场景示例
+单个按钮绑定（如 “回车” 按钮）：
+// 按钮点击事件触发时调用
+void OnEnterBtnClick() {
+    PressKey(VK_RETURN);
+}
+输入框内容自动填充：
+// 模拟输入固定文本
+void FillInputBox() {
+    Type("Virtual Keyboard 0.1 Beta");
+}
+组合键模拟（如 Ctrl+V 粘贴）：
+void OnPasteBtnClick() {
+    KeyDown(VK_CONTROL);  // 按下Ctrl键
+    PressKey('V');        // 点击V键
+    KeyUp(VK_CONTROL);    // 释放Ctrl键
+}
