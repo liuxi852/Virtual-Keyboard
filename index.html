@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Virtual-Keyboard - 轻量C++虚拟键盘库</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', 'Microsoft YaHei', sans-serif;
+        }
+        body {
+            background-color: #f9fafb;
+            color: #1f2937;
+            line-height: 1.5;
+        }
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        /* 导航栏 */
+        header {
+            background-color: #ffffff;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .nav-wrap {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 0;
+        }
+        .logo {
+            font-size: 22px;
+            font-weight: 700;
+            color: #2563eb;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .logo i {
+            font-size: 24px;
+        }
+        .nav-links {
+            display: flex;
+            gap: 32px;
+        }
+        .nav-links a {
+            color: #4b5563;
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.2s;
+        }
+        .nav-links a:hover {
+            color: #2563eb;
+        }
+        .github-btn {
+            background-color: #1f2937;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: 500;
+            transition: background-color 0.2s;
+        }
+        .github-btn:hover {
+            background-color: #374151;
+        }
+
+        /* 英雄区 */
+        .hero {
+            background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+            color: white;
+            padding: 80px 0;
+            margin-bottom: 80px;
+            text-align: center;
+        }
+        .hero h1 {
+            font-size: 48px;
+            margin-bottom: 16px;
+            line-height: 1.2;
+        }
+        .hero p {
+            font-size: 20px;
+            max-width: 700px;
+            margin: 0 auto 32px;
+            opacity: 0.9;
+        }
+        .hero-btns {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        .btn-primary {
+            background-color: white;
+            color: #2563eb;
+            padding: 12px 32px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-size: 18px;
+            font-weight: 600;
+            transition: transform 0.2s;
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+        }
+        .btn-secondary {
+            background-color: transparent;
+            color: white;
+            padding: 12px 32px;
+            border: 2px solid white;
+            border-radius: 6px;
+            text-decoration: none;
+            font-size: 18px;
+            font-weight: 600;
+            transition: transform 0.2s;
+        }
+        .btn-secondary:hover {
+            transform: translateY(-2px);
+        }
+
+        /* 核心特性 */
+        .features {
+            margin-bottom: 80px;
+        }
+        .section-title {
+            font-size: 36px;
+            text-align: center;
+            margin-bottom: 60px;
+            color: #1f2937;
+            position: relative;
+        }
+        .section-title::after {
+            content: '';
+            display: block;
+            width: 80px;
+            height: 4px;
+            background-color: #2563eb;
+            margin: 12px auto 0;
+            border-radius: 2px;
+        }
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 40px;
+        }
+        .feature-card {
+            background-color: white;
+            padding: 32px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            transition: transform 0.2s;
+        }
+        .feature-card:hover {
+            transform: translateY(-5px);
+        }
+        .feature-icon {
+            font-size: 40px;
+            color: #2563eb;
+            margin-bottom: 20px;
+        }
+        .feature-card h3 {
+            font-size: 20px;
+            margin-bottom: 12px;
+            color: #1f2937;
+        }
+        .feature-card p {
+            color: #4b5563;
+            font-size: 16px;
+        }
+
+        /* 快速开始 */
+        .quick-start {
+            background-color: white;
+            padding: 80px 0;
+            margin-bottom: 80px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+        .start-content {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 60px;
+            align-items: center;
+        }
+        .start-text {
+            flex: 1;
+            min-width: 300px;
+        }
+        .start-text h3 {
+            font-size: 28px;
+            margin-bottom: 20px;
+            color: #1f2937;
+        }
+        .start-text p {
+            font-size: 18px;
+            margin-bottom: 24px;
+            color: #4b5563;
+        }
+        .code-block {
+            background-color: #1f2937;
+            color: #f3f4f6;
+            padding: 24px;
+            border-radius: 8px;
+            font-family: 'Consolas', monospace;
+            font-size: 16px;
+            line-height: 1.6;
+            overflow-x: auto;
+        }
+        .start-preview {
+            flex: 1;
+            min-width: 300px;
+            text-align: center;
+        }
+        .start-preview img {
+            max-width: 100%;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        /* 下载区域 */
+        .download {
+            margin-bottom: 80px;
+            text-align: center;
+        }
+        .download-cards {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            flex-wrap: wrap;
+            margin-top: 40px;
+        }
+        .download-card {
+            background-color: white;
+            padding: 36px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            width: 300px;
+            transition: transform 0.2s;
+        }
+        .download-card:hover {
+            transform: translateY(-5px);
+        }
+        .download-card h3 {
+            font-size: 20px;
+            margin-bottom: 16px;
+            color: #1f2937;
+        }
+        .download-card p {
+            color: #4b5563;
+            margin-bottom: 24px;
+        }
+        .download-btn {
+            background-color: #2563eb;
+            color: white;
+            padding: 10px 24px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: 500;
+            transition: background-color 0.2s;
+        }
+        .download-btn:hover {
+            background-color: #1d4ed8;
+        }
+
+        /* 文档区域 */
+        .docs {
+            background-color: #f3f4f6;
+            padding: 80px 0;
+            margin-bottom: 80px;
+        }
+        .docs-content {
+            text-align: center;
+        }
+        .docs-content p {
+            font-size: 18px;
+            max-width: 700px;
+            margin: 24px auto 40px;
+            color: #4b5563;
+        }
+        .docs-btn {
+            background-color: #1f2937;
+            color: white;
+            padding: 12px 32px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-size: 18px;
+            font-weight: 600;
+            transition: background-color 0.2s;
+        }
+        .docs-btn:hover {
+            background-color: #374151;
+        }
+
+        /* 页脚 */
+        footer {
+            background-color: #1f2937;
+            color: white;
+            padding: 40px 0;
+            text-align: center;
+        }
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            gap: 24px;
+            margin: 24px 0;
+        }
+        .footer-links a {
+            color: #d1d5db;
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+        .footer-links a:hover {
+            color: white;
+        }
+        .license {
+            color: #9ca3af;
+            margin-top: 16px;
+        }
+    </style>
+    <!-- 引入图标库 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- 导航栏 -->
+    <header>
+        <div class="container nav-wrap">
+            <a href="#" class="logo">
+                <i class="fas fa-keyboard"></i>
+                Virtual-Keyboard
+            </a>
+            <div class="nav-links">
+                <a href="#features">特性</a>
+                <a href="#quick-start">快速开始</a>
+                <a href="#download">下载</a>
+                <a href="#docs">文档</a>
+            </div>
+            <a href="https://github.com/liuxi852/Virtual-Keyboard" target="_blank" class="github-btn">
+                <i class="fab fa-github"></i> GitHub
+            </a>
+        </div>
+    </header>
+
+    <!-- 英雄区 -->
+    <section class="hero">
+        <div class="container">
+            <h1>百行代码复刻 Windows 虚拟键盘</h1>
+            <p>轻量级 C++ 键盘控制库，让虚拟键盘开发更简单、更高效</p>
+            <div class="hero-btns">
+                <a href="#quick-start" class="btn-primary">快速开始</a>
+                <a href="https://github.com/liuxi852/Virtual-Keyboard" target="_blank" class="btn-secondary">
+                    <i class="fab fa-github"></i> 查看源码
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- 核心特性 -->
+    <section class="features" id="features">
+        <div class="container">
+            <h2 class="section-title">核心特性</h2>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <i class="fas fa-code feature-icon"></i>
+                    <h3>极简代码量</h3>
+                    <p>仅需一百多行代码，即可快速复刻 Windows 系统自带虚拟键盘，大幅降低开发成本</p>
+                </div>
+                <div class="feature-card">
+                    <i class="fas fa-desktop feature-icon"></i>
+                    <h3>Windows 适配</h3>
+                    <p>专为 Windows 系统设计，深度兼容系统接口，确保虚拟键盘功能稳定运行</p>
+                </div>
+                <div class="feature-card">
+                    <i class="fas fa-cogs feature-icon"></i>
+                    <h3>灵活控制</h3>
+                    <p>提供完整的键盘控制接口，支持自定义按键映射、触发逻辑，满足个性化开发需求</p>
+                </div>
+                <div class="feature-card">
+                    <i class="fas fa-shield-alt feature-icon"></i>
+                    <h3>GPL-3.0 开源</h3>
+                    <p>遵循 GPL-3.0 开源许可，代码完全透明，支持二次开发与商业使用（需遵循许可协议）</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 快速开始 -->
+    <section class="quick-start" id="quick-start">
+        <div class="container">
+            <h2 class="section-title">快速开始</h2>
+            <div class="start-content">
+                <div class="start-text">
+                    <h3>三步集成，立即使用</h3>
+                    <p>简单几步即可将 Virtual-Keyboard 库集成到你的项目中，快速实现虚拟键盘功能</p>
+                    <div class="code-block">
+                        // 1. 引入核心头文件<br>
+                        #include "Virtual Keyboard v0.1 Beta.h"<br><br>
+                        // 2. 初始化虚拟键盘<br>
+                        VirtualKeyboard keyboard;<br><br>
+                        // 3. 启动虚拟键盘（百行代码实现界面与交互）<br>
+                        keyboard.start();
+                    </div>
+                </div>
+                <div class="start-preview">
+                    <img src="https://via.placeholder.com/600x400?text=Virtual+Keyboard+Preview" alt="虚拟键盘预览图">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 下载区域 -->
+    <section class="download" id="download">
+        <div class="container">
+            <h2 class="section-title">下载资源</h2>
+            <div class="download-cards">
+                <div class="download-card">
+                    <h3>核心库文件</h3>
+                    <p>包含 Virtual Keyboard v0.1 Beta.h 核心头文件，直接引入项目即可使用</p>
+                    <a href="https://github.com/liuxi852/Virtual-Keyboard/raw/main/Virtual%20Keyboard%20v0.1%20Beta.h" target="_blank" class="download-btn">
+                        <i class="fas fa-download"></i> 下载头文件
+                    </a>
+                </div>
+                <div class="download-card">
+                    <h3>完整源码</h3>
+                    <p>包含 LICENSE、README.md 及核心库文件，获取完整项目源码用于二次开发</p>
+                    <a href="https://github.com/liuxi852/Virtual-Keyboard/archive/refs/heads/main.zip" target="_blank" class="download-btn">
+                        <i class="fas fa-file-archive"></i> 下载源码包
+                    </a>
+                </div>
+                <div class="download-card">
+                    <h3>许可证文件</h3>
+                    <p>GPL-3.0 开源许可证完整文本，了解使用权限与约束条件</p>
+                    <a href="https://github.com/liuxi852/Virtual-Keyboard/raw/main/LICENSE" target="_blank" class="download-btn">
+                        <i class="fas fa-file-alt"></i> 查看许可证
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 文档区域 -->
+    <section class="docs" id="docs">
+        <div class="container">
+            <h2 class="section-title">开发文档</h2>
+            <div class="docs-content">
+                <p>查看完整的 API 文档、集成教程与示例代码，帮助你快速掌握 Virtual-Keyboard 库的使用方法，解决开发过程中的常见问题</p>
+                <a href="#" class="docs-btn">查看完整文档</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- 页脚 -->
+    <footer>
+        <div class="container">
+            <a href="#" class="logo" style="color: white; display: inline-block; margin-bottom: 16px;">
+                <i class="fas fa-keyboard"></i>
+                Virtual-Keyboard
+            </a>
+            <div class="footer-links">
+                <a href="#features">特性</a>
+                <a href="#quick-start">快速开始</a>
+                <a href="#download">下载</a>
+                <a href="#docs">文档</a>
+                <a href="https://github.com/liuxi852/Virtual-Keyboard" target="_blank">GitHub</a>
+            </div>
+            <p class="license">遵循 GPL-3.0 开源许可 | © 2025 Virtual-Keyboard 项目组</p>
+        </div>
+    </footer>
+</body>
+</html>
